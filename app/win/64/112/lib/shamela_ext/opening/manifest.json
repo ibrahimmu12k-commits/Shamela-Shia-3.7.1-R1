@@ -1,0 +1,178 @@
+{
+  "version": 5,
+  "target": "Shamela Shia 3.7.1 Windows x64",
+  "type": "startup",
+  "count": 3,
+  "locale": "ar",
+  "rtl": true,
+  "font": "Amiri Bold",
+  "auto": {
+    "image_ms": 1080,
+    "title_ms": 4050,
+    "title_reveal_ms": 470,
+    "dissolve_ms": 590,
+    "repeat": false,
+    "stop_on_input": true,
+    "stationStartMs": [
+      0,
+      1080,
+      5130,
+      6210,
+      10260,
+      11340
+    ],
+    "manualInputs": [
+      "wheel",
+      "drag",
+      "sceneSelector",
+      "navigationKeys"
+    ]
+  },
+  "primary": {
+    "background": "#000000",
+    "foreground": "#FFFFFF",
+    "ready": "الدخول إلى المكتبة",
+    "checking": "توقف الفهرسة والدخول إلى المكتبة",
+    "partial": "الدخول إلى المكتبة",
+    "offline": "الدخول إلى المكتبة المحلية",
+    "unverified": "الدخول إلى المكتبة"
+  },
+  "notes": "AI-assisted restorations with horizontal outpainting and UHD resampling. Attributions supplied by project owner. No embedded typography. Images for review before public distribution.",
+  "scenes": [
+    {
+      "order": 1,
+      "title": "تُرَاثُ الْمُحَدِّثِينَ",
+      "alt": "رسم منسوب إلى العلّامة المجلسي على ورق عتيق",
+      "focal": [
+        0.26,
+        0.34
+      ],
+      "sourceImages": [
+        1
+      ],
+      "textColor": "#261b10",
+      "titleAnchor": [
+        0.742,
+        0.447
+      ],
+      "overlay": {
+        "text": "#2c190c",
+        "accent": "#75390e",
+        "gradient": "#edd0a4"
+      },
+      "4k": {
+        "path": "4k/01-majlisi.jpg",
+        "width": 3840,
+        "height": 2160,
+        "bytes": 3882417,
+        "sha256": "f3ba7bda53c9e9403a3908f72c22bc3770a749331b604074e4d8dd40fefd9a85"
+      },
+      "hd": {
+        "path": "hd/01-majlisi.jpg",
+        "width": 1920,
+        "height": 1080,
+        "bytes": 875764,
+        "sha256": "e47e99c076f2be5ab0ffe3b571b448022922df97fddb48f4b77250b324d5adcf"
+      }
+    },
+    {
+      "order": 2,
+      "title": "أَبْحَاثُ الْمُتَكَلِّمِينَ",
+      "alt": "رسم منسوب إلى العلّامة الحِلّي وبيده كتاب وريشة",
+      "focal": [
+        0.29,
+        0.3
+      ],
+      "sourceImages": [
+        2
+      ],
+      "textColor": "#102b2b",
+      "titleAnchor": [
+        0.757,
+        0.45
+      ],
+      "overlay": {
+        "text": "#112924",
+        "accent": "#204b40",
+        "gradient": "#dfd8ba"
+      },
+      "4k": {
+        "path": "4k/02-hilli.jpg",
+        "width": 3840,
+        "height": 2160,
+        "bytes": 4211217,
+        "sha256": "233e13d0bfc556f156e7cc7fb92cc81b77eb1a9bcb25ee83cd99f558ca226b87"
+      },
+      "hd": {
+        "path": "hd/02-hilli.jpg",
+        "width": 1920,
+        "height": 1080,
+        "bytes": 950624,
+        "sha256": "a854c0d55e2d511f81fe2795e68b0db7b11366418b6dae82ee0ba4c51c3d8d25"
+      }
+    },
+    {
+      "order": 3,
+      "title": "آرَاءُ اللُّغَوِيِّينَ",
+      "alt": "محمد جعفر الكرباسي أمام الجدار المزخرف",
+      "focal": [
+        0.25,
+        0.42
+      ],
+      "sourceImages": [
+        3,
+        4
+      ],
+      "textColor": "#fffae8",
+      "titleAnchor": [
+        0.758,
+        0.47
+      ],
+      "overlay": {
+        "text": "#fff7e4",
+        "accent": "#fae0a6",
+        "gradient": "#0e1b21"
+      },
+      "4k": {
+        "path": "4k/03-karbasi.jpg",
+        "width": 3840,
+        "height": 2160,
+        "bytes": 3138350,
+        "sha256": "8e0234a04357fc86a2c77e1edd3d657da8601db7ea3620bceceef4d7dd2b48f8"
+      },
+      "hd": {
+        "path": "hd/03-karbasi.jpg",
+        "width": 1920,
+        "height": 1080,
+        "bytes": 679103,
+        "sha256": "076b5018b95e6eaca45767006ba9c8ac247c1ee7124592cdfa29581464abc7a9"
+      }
+    }
+  ],
+  "overlay": {
+    "background": "transparent",
+    "fullBleed": true,
+    "header": [
+      "logo",
+      "libraryName"
+    ],
+    "footer": [
+      "status",
+      "sceneSelector",
+      "primary"
+    ],
+    "retryOn": [
+      "offline",
+      "partial"
+    ],
+    "singleStatusLine": true,
+    "showProviderNames": false
+  },
+  "status": {
+    "checking": "جاري التحقق من فهرس المكتبة...",
+    "ready": "البحث السحابي جاهز",
+    "partial": "البحث السحابي متاح جزئيًا",
+    "offline": "تعذّر الاتصال بالبحث السحابي",
+    "unverified": "لم تتأكد جاهزية البحث"
+  }
+}
