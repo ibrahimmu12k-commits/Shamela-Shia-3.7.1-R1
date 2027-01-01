@@ -1,0 +1,89 @@
+name: Windows x64 isolated checks
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      QT_API: pyside2
+      SHAMELA_EXT_OFFLINE_COVERS: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          path: update
+      - name: Check out only the pinned program resources and catalogue metadata
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $base = "e4d97017b638cc6e5c5bf9fd87f5871e68af4f3d"
+          git clone --filter=blob:none --no-checkout --single-branch --depth=1 --branch v3.7.1 https://github.com/gamepass1usa-hash/Shamela-Shia-3.7.1.git testroot
+          if ($LASTEXITCODE -or (git -C testroot rev-parse HEAD) -ne $base) { throw 'Unexpected upstream baseline' }
+          git -C testroot config core.autocrlf false
+          git -C testroot checkout HEAD -- app/win/64/112/lib/shamela_ext app/win/64/112/lib/library.zip app/win/64/112/shamela.rcc ext_runtime/src/abl_sharded_worker.py tests/ui/branding_smoke.py database/abl/bridge.db
+          if ($LASTEXITCODE) { throw 'Incomplete fixture' }
+          foreach ($dir in 'app','delivery','ext_runtime','tests') {
+            Copy-Item "update/$dir" -Destination "testroot/" -Force -Recurse
+          }
+          if (Test-Path 'testroot/database/book') { throw 'Books are outside the test scope' }
+          Get-CimInstance Win32_OperatingSystem | Select-Object Caption, OSArchitecture, Version
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Test the updater, rollback, conflict and simulated write failure
+        working-directory: testroot
+        run: python -B delivery/test_update.py
+      - name: Exercise CMD wrappers with a temporary x64 Python and dummy launcher
+        working-directory: testroot
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          python -B delivery/build.py ../R1
+          if ($LASTEXITCODE) { throw 'Build failed' }
+          $root = Join-Path $env:RUNNER_TEMP 'مكتبة تجريبية'
+          $manifest = Get-Content ../R1/update.json -Raw | ConvertFrom-Json -AsHashtable
+          foreach ($file in $manifest.files.Keys) {
+            if ($manifest.files[$file].old) {
+              $dst = Join-Path $root $file
+              New-Item -ItemType Directory -Path (Split-Path $dst) -Force | Out-Null
+              git show --output="$dst" "$($manifest.base):$file"
+              if ($LASTEXITCODE) { throw 'Cannot read baseline' }
+            }
+          }
+          New-Item -ItemType File -Path "$root/shamela.exe" | Out-Null
+          python -m venv --without-pip "$root/ext_runtime/test"
+          if ($LASTEXITCODE) { throw 'Cannot prepare test Python' }
+          New-Item -ItemType Junction -Path "$root/ext_runtime/python" -Target "$root/ext_runtime/test/Scripts" | Out-Null
+          foreach ($verb in 'verify','install','rollback','verify') {
+            & "../R1/$verb.cmd" "$root"
+            if ($LASTEXITCODE) { throw "$verb failed" }
+          }
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.7.9'
+          architecture: x64
+      - name: Prepare Qt 5.15.2 for Python 3.7.9
+        run: |
+          python -m pip install --only-binary=:all: --disable-pip-version-check PySide2==5.15.2.1 shiboken2==5.15.2.1 packaging==23.2
+          if ($LASTEXITCODE) { throw 'Cannot install test wheels' }
+          $lib = (Resolve-Path 'testroot/app/win/64/112/lib').Path
+          "PYTHONPATH=$lib;$lib/library.zip" >> $env:GITHUB_ENV
+      - name: Qt widgets with simulated sources
+        working-directory: testroot
+        run: |
+          python -c "import sys,struct,qtpy; from qtpy.QtCore import qVersion;print(sys.version,qVersion());assert struct.calcsize('P')==8 and qVersion()=='5.15.2'"
+          if ($LASTEXITCODE) { throw 'Incorrect runtime' }
+          python -B -m unittest discover -s tests/direct -v
+      - name: Original splash identity with and without preloading
+        if: success() || failure()
+        working-directory: testroot
+        run: |
+          python -B tests/ui/branding_smoke.py
+          if ($LASTEXITCODE) { throw 'Original splash failed' }
+          python -B tests/ui/branding_smoke.py --preload
